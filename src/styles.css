@@ -1,0 +1,535 @@
+:root {
+  --ink: #eaf4ff;
+  --muted: #b3cadd;
+  --glass: rgba(12, 28, 46, 0.42);
+  --glass-strong: rgba(12, 28, 46, 0.62);
+  --glass-border: rgba(220, 240, 255, 0.22);
+  --warm: #ffb36b;
+  --cool: #9fd8ff;
+  color-scheme: dark;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #0b1a2a; /* shown before the scene paints */
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+}
+
+.app canvas {
+  touch-action: none; /* let OrbitControls own touch gestures */
+  display: block;
+}
+
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(3, 10, 20, 0.28);
+}
+
+/* ---------- HUD layer ---------- */
+
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: 16px;
+}
+
+.hud .glass,
+.hud button,
+.hud input {
+  pointer-events: auto;
+}
+
+.hud-brand {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 10px 16px;
+}
+
+.logo {
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  font-size: 16px;
+}
+
+.logo span {
+  color: var(--warm);
+  margin-left: 0.25em;
+  font-weight: 300;
+}
+
+.sub {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.hud-location {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.hud-status {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 10px 14px;
+  text-align: right;
+}
+
+.clock {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.weather {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hud-location strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tiny {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 4px 0 0;
+}
+
+.location-card {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(320px, 90vw);
+  padding: 18px;
+  background: var(--glass-strong);
+}
+
+.location-card p {
+  margin: 8px 0 0;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.hud-bottom {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(620px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.notice {
+  font-size: 13px;
+  color: var(--ink);
+  text-align: center;
+  min-height: 1.2em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+
+.command-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 6px;
+  width: 100%;
+}
+
+.command-bar input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--ink);
+  font-size: 14px;
+  padding: 8px 6px;
+}
+
+.command-bar input::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.ai-btn,
+.run-btn,
+.chip {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 999px;
+}
+
+.ai-btn {
+  border: 0;
+  padding: 8px 14px;
+  font-weight: 600;
+  font-size: 13px;
+  color: #2a1a08;
+  background: linear-gradient(120deg, #ffd9ae, var(--warm));
+}
+
+.run-btn {
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+.hud-map {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  max-width: 100%;
+}
+
+.chip {
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  color: var(--muted);
+  padding: 6px 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.chip:hover {
+  color: var(--ink);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.chip.active {
+  color: #1d1207;
+  background: var(--warm);
+  border-color: transparent;
+}
+
+.hint {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  max-width: 260px;
+  line-height: 1.4;
+}
+
+/* ---------- 3D labels ---------- */
+
+.place-label {
+  background: rgba(12, 28, 46, 0.7);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 760px) {
+  .hud-brand {
+    top: 12px;
+    left: 12px;
+  }
+
+  .hud-location {
+    top: 70px;
+    left: 12px;
+    right: 12px;
+    transform: none;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .hud-status {
+    top: 12px;
+    right: 12px;
+    padding: 8px 10px;
+  }
+
+  .weather {
+    display: none;
+  }
+
+  .location-card {
+    top: 150px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    transform: none;
+    padding: 14px;
+  }
+
+  .hud-bottom {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    transform: none;
+    bottom: 12px;
+  }
+
+  .hud-map {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    width: 100%;
+    scrollbar-width: none;
+  }
+
+  .hint {
+    display: none;
+  }
+}
+
+/* ---------- Real-map labels ---------- */
+
+.map-label {
+  background: rgba(12, 28, 46, 0.72);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.map-label span {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.map-label.place {
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.map-label.on {
+  background: var(--warm);
+  color: #1d1207;
+  border-color: transparent;
+}
+
+.map-label.on span {
+  color: #3a2410;
+}
+
+.range-label {
+  color: rgba(255, 245, 230, 0.85);
+  font-size: 12px;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
+}
+
+.location-card h3 {
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.big-num {
+  font-size: 22px !important;
+  font-weight: 700;
+  color: var(--warm);
+  margin: 6px 0 0 !important;
+}
+
+/* ---------- Language switch ---------- */
+
+.hud-top-right {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.hud-top-right .hud-status {
+  position: static;
+}
+
+.lang-switch {
+  display: flex;
+  padding: 4px;
+  gap: 4px;
+}
+
+.lang-btn {
+  font: inherit;
+  font-size: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.lang-btn.active {
+  background: var(--warm);
+  color: #1d1207;
+}
+
+/* ---------- Towns ---------- */
+
+.map-label.town {
+  background: rgba(20, 30, 40, 0.6);
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.map-label.village {
+  background: rgba(20, 30, 40, 0.45);
+  padding: 2px 7px;
+  font-size: 10px;
+  color: #e8f0dc;
+}
+
+/* Japanese text falls back to these system fonts on Windows and macOS */
+:root:lang(ja),
+html[lang='ja'] body,
+html[lang='ja'] .app {
+  font-family: 'Yu Gothic UI', 'Meiryo', 'Hiragino Sans', 'Noto Sans JP', 'Segoe UI', sans-serif;
+}
+
+/* ---------- Info panel ---------- */
+
+.info-panel {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--glass-border);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.info-panel dl {
+  margin: 10px 0 0;
+  display: grid;
+  gap: 6px;
+}
+
+.fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fact dt {
+  color: var(--muted);
+}
+
+.fact dd {
+  margin: 0;
+  text-align: right;
+}
+
+.hint {
+  max-width: 320px !important;
+}
+
+/* ---------- Time of day ---------- */
+
+.time-slider {
+  display: block;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.time-slider input {
+  display: block;
+  width: 180px;
+  margin-top: 4px;
+  accent-color: var(--warm);
+  pointer-events: auto;
+}
+
+/* ---------- Real photo and article ---------- */
+
+.info-photo {
+  display: block;
+  width: 100%;
+  max-height: 170px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin: 10px 0;
+  border: 1px solid var(--glass-border);
+}
+
+.wiki-extract {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 8px !important;
+}
+
+.info-panel a {
+  color: var(--warm);
+}
